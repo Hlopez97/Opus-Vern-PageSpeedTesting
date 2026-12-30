@@ -1,0 +1,36 @@
+/* Shared by summary.html and by the list of summaries inside the app. */
+:root {
+  color-scheme: light;
+  --bg: linear-gradient(135deg, #fff3e4, #ffeddf 70%, #ffe6d8) fixed;
+  --card: #fffdf9; --line: #f0dcc8; --text: #33261d; --muted: #7a6250; --link: #a3470d;
+  --good-bg: #d9f2e2; --good: #0b6236; --ok-bg: #ffe7c7; --ok: #864300; --bad-bg: #fcd9dc; --bad: #a01c2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: linear-gradient(135deg, #0f1728, #161a33 60%, #1f1a3a) fixed;
+    --card: #18213a; --line: #2f3b5e; --text: #e6ecf8; --muted: #a0aeca; --link: #9db8ff;
+    --good-bg: #1b4038; --good: #7fe3b0; --ok-bg: #4b3522; --ok: #ffc27a; --bad-bg: #512338; --bad: #ff9fae;
+  }
+}
+* { box-sizing: border-box; }
+body { font: 15px/1.45 "Segoe UI", sans-serif; margin: 0; padding: 24px; min-height: 100vh; color: var(--text); background: var(--bg); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin: 0 0 20px; }
+header { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+h1 { margin: 0; font-size: 23px; font-weight: 600; flex: 1; overflow-wrap: anywhere; }
+p { margin: 2px 0 14px; color: var(--muted); }
+.empty { text-align: center; padding: 80px 20px; }
+.wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 9px 7px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+th { white-space: normal; vertical-align: bottom; font-size: 13px; font-weight: 600; color: var(--muted); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.page { white-space: normal; min-width: 190px; overflow-wrap: anywhere; }
+small { display: block; color: var(--muted); }
+a, .action { color: var(--link); }
+.action { font: inherit; font-size: 14px; background: none; border: 0; padding: 2px; text-decoration: underline; cursor: pointer; }
+.score { display: inline-block; min-width: 38px; padding: 2px 8px; border-radius: 12px; text-align: center; font-weight: 600; }
+.good { background: var(--good-bg); color: var(--good); }
+.ok { background: var(--ok-bg); color: var(--ok); }
+.bad { background: var(--bad-bg); color: var(--bad); }

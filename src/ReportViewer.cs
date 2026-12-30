@@ -18,6 +18,9 @@ namespace PageSpeedTester
         /// <summary>Raised after a report was shown or the user moved to another one.</summary>
         public event Action Changed;
 
+        /// <summary>Raised with "remove:<id>" or "folder:<id>" when a link in the list of summaries is clicked.</summary>
+        public event Action<string> ListAction;
+
         public ReportViewer(Border host) { this.host = host; }
 
         public bool CanGoBack { get { return view != null && view.CanGoBack; } }
@@ -37,6 +40,17 @@ namespace PageSpeedTester
             var target = new Uri(file);
             if (target == view.Source) view.Reload(); else view.Source = target;
             return true;
+        }
+
+        /// <summary>Makes the reports follow the theme of the app.</summary>
+        public void ApplyTheme()
+        {
+            if (view == null) return;
+            view.DefaultBackgroundColor = Theme.IsDark ? System.Drawing.Color.FromArgb(15, 23, 40) : System.Drawing.Color.FromArgb(255, 243, 228);
+            view.CoreWebView2.Profile.PreferredColorScheme =
+                Theme.IsDark ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Light;
+            // A Lighthouse report picks its colors only while it loads.
+            if (CurrentFile != null) view.CoreWebView2.Reload();
         }
 
         async Task CreateAsync()
@@ -74,8 +88,14 @@ namespace PageSpeedTester
                 e.Handled = true;
                 if (IsWeb(e.Uri)) OpenOutside(e.Uri);
             };
+            created.CoreWebView2.WebMessageReceived += (s, e) =>
+            {
+                // Only the list of summaries may ask for something, not a report.
+                if (new Uri(e.Source) == new Uri(SummaryList.PageFile) && ListAction != null) ListAction(e.TryGetWebMessageAsString());
+            };
             created.CoreWebView2.HistoryChanged += delegate { if (Changed != null) Changed(); };
             view = created;
+            ApplyTheme();
         }
 
         static bool IsWeb(string uri)

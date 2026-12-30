@@ -1,0 +1,33 @@
+<!-- Peach glow: warm white, with orange accents. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <LinearGradientBrush x:Key="Backdrop" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#FFF3E4" Offset="0"/>
+    <GradientStop Color="#FFEDDF" Offset="0.7"/>
+    <GradientStop Color="#FFE6D8" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Accent" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#B8500F" Offset="0"/>
+    <GradientStop Color="#C4452A" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="AccentHover" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#9E430A" Offset="0"/>
+    <GradientStop Color="#AB3820" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="AccentLine" Color="#B8500F"/>
+  <SolidColorBrush x:Key="Card" Color="#FFFDF9"/>
+  <SolidColorBrush x:Key="Field" Color="#FFFEFC"/>
+  <SolidColorBrush x:Key="Control" Color="#FFF1E1"/>
+  <SolidColorBrush x:Key="ControlHover" Color="#FFE3C9"/>
+  <SolidColorBrush x:Key="ControlPressed" Color="#FAD6B8"/>
+  <SolidColorBrush x:Key="Line" Color="#F0DCC8"/>
+  <SolidColorBrush x:Key="ControlLine" Color="#A6896F"/>
+  <SolidColorBrush x:Key="TextBrush" Color="#33261D"/>
+  <SolidColorBrush x:Key="Muted" Color="#7A6250"/>
+  <SolidColorBrush x:Key="Good" Color="#0B6236"/>
+  <SolidColorBrush x:Key="GoodBack" Color="#D9F2E2"/>
+  <SolidColorBrush x:Key="Ok" Color="#864300"/>
+  <SolidColorBrush x:Key="OkBack" Color="#FFE7C7"/>
+  <SolidColorBrush x:Key="Bad" Color="#A01C2C"/>
+  <SolidColorBrush x:Key="BadBack" Color="#FCD9DC"/>
+</ResourceDictionary>

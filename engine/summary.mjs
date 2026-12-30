@@ -1,4 +1,11 @@
 // Builds summary.html and summary.csv from the finished rows.
+// The app reads <h1>, <p> and .wrap from summary.html to list several summaries together.
+
+import fs from 'node:fs';
+
+const CSS = fs.readFileSync(new URL('./report.css', import.meta.url), 'utf8');
+const ICON = fs.readFileSync(new URL('./icon.svg', import.meta.url)).toString('base64');
+const link = (file) => file.split('/').map(encodeURIComponent).join('/');
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const seconds = (ms) => (ms == null ? '' : (ms / 1000).toFixed(1) + ' s');
@@ -26,7 +33,7 @@ export function buildSummaryHtml(info, rows) {
   const body = rows.map((r) => `<tr>
 <td class="page"><a href="${esc(r.url)}">${esc(r.url)}</a>${r.note ? `<small>${esc(r.note)}</small>` : ''}</td>
 <td>${esc(r.device)}</td>
-<td>${r.report ? `<a href="${esc(r.report)}">Full report</a>` : esc(STATUS[r.status])}</td>
+<td>${r.report ? `<a href="${esc(link(r.report))}">Full report</a>` : esc(STATUS[r.status])}</td>
 ${SCORES.map(([k]) => `<td class="num"><span class="score ${level(r[k])}">${r[k] ?? '–'}</span></td>`).join('')}
 ${METRICS.map(([k, , f]) => `<td class="num">${f(r[k])}</td>`).join('')}
 </tr>`).join('\n');
@@ -34,16 +41,10 @@ ${METRICS.map(([k, , f]) => `<td class="num">${f(r[k])}</td>`).join('')}
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${esc(info.name)} - PageSpeed results</title>
+<link rel="icon" href="data:image/svg+xml;base64,${ICON}">
 <style>
-body{font:15px/1.45 "Segoe UI",sans-serif;margin:32px;color:#1f2328;background:#fff}
-h1{margin:0 0 4px;font-size:26px} p{margin:0 0 20px;color:#57606a}
-.wrap{overflow-x:auto} table{border-collapse:collapse;width:100%}
-th,td{padding:10px 12px;border-bottom:1px solid #d8dee4;text-align:left;white-space:nowrap}
-th{font-size:13px;color:#57606a} .num{text-align:right;font-variant-numeric:tabular-nums}
-.page{white-space:normal;min-width:260px;word-break:break-word} small{display:block;color:#57606a}
-a{color:#0a58ca} .score{display:inline-block;min-width:34px;padding:2px 6px;border-radius:12px;text-align:center;font-weight:600}
-.good{background:#d8f5e3;color:#0b6b34}.ok{background:#fff0d1;color:#8a4b00}.bad{background:#fddcda;color:#a8201a}
-</style></head><body>
+${CSS}</style></head><body>
+<section>
 <h1>${esc(info.name)}</h1>
 <p>${esc(info.started.toLocaleString())} · Lighthouse ${esc(info.lighthouseVersion || '–')} · ${
   info.runs > 1 ? `median of ${info.runs} runs per page` : '1 run per page'}${
@@ -53,7 +54,8 @@ a{color:#0a58ca} .score{display:inline-block;min-width:34px;padding:2px 6px;bord
   METRICS.map(([, t]) => `<th class="num">${t}</th>`).join('')}</tr></thead>
 <tbody>
 ${body}
-</tbody></table></div></body></html>
+</tbody></table></div>
+</section></body></html>
 `;
 }
 

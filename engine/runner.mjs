@@ -96,16 +96,33 @@ function toResult(lhr) {
   };
 }
 
-function reportName(index, url, device) {
-  const u = new URL(url);
-  const slug = (u.hostname.replace(/^www\./, '') + u.pathname)
-    .replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 70);
-  return `${String(index + 1).padStart(3, '0')}-${slug}-${device}`;
+/**
+ * Gives every page and device a readable, unique file name without extension:
+ * "<folder> Desktop Report", plus the page when the test has more than one.
+ */
+function reportNames(job) {
+  const folder = path.basename(job.outDir);
+  const manySites = new Set(job.urls.map((u) => new URL(u).host)).size > 1;
+  const used = new Set();
+  return job.urls.map((url) => {
+    let page = '';
+    if (job.urls.length > 1) {
+      const u = new URL(url);
+      let route = u.pathname;
+      try { route = decodeURIComponent(route); } catch { /* Keep it as it is. */ }
+      route = route.replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 45).trim() || 'home';
+      page = manySites ? `${u.hostname.replace(/^www\./, '').slice(0, 30)} ${route}` : route;
+      let unique = page;
+      for (let n = 2; used.has(unique.toLowerCase()); n++) unique = `${page} ${n}`;
+      used.add(unique.toLowerCase());
+      page = ` - ${unique}`;
+    }
+    return {desktop: `${folder} Desktop Report${page}`, mobile: `${folder} Mobile Report${page}`};
+  });
 }
-
 async function runJob(job) {
-  const reportsDir = path.join(job.outDir, 'reports');
-  fs.mkdirSync(reportsDir, {recursive: true});
+  for (const format of ['HTML', 'JSON']) fs.mkdirSync(path.join(job.outDir, format), {recursive: true});
+  const names = reportNames(job);
 
   const started = new Date();
   const results = [];
@@ -189,10 +206,10 @@ async function runJob(job) {
         const lhr = runs.length > 1 ? computeMedianRun(runs.map((r) => r.lhr)) : runs[0].lhr;
         const chosen = runs.find((r) => r.lhr === lhr);
         lighthouseVersion = lhr.lighthouseVersion;
-        const base = reportName(index, url, device);
-        fs.writeFileSync(path.join(reportsDir, base + '.html'), chosen.report[0]);
-        fs.writeFileSync(path.join(reportsDir, base + '.json'), chosen.report[1]);
-        record({...row, status: 'done', report: `reports/${base}.html`, ...toResult(lhr)});
+        const base = names[index][device];
+        fs.writeFileSync(path.join(job.outDir, 'HTML', base + '.html'), chosen.report[0]);
+        fs.writeFileSync(path.join(job.outDir, 'JSON', base + '.json'), chosen.report[1]);
+        record({...row, status: 'done', report: `HTML/${base}.html`, ...toResult(lhr)});
       } catch (err) {
         if (stopping) break;
         record({...row, status: 'error', note: err.message.split('\n')[0]});

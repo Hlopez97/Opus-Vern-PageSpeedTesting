@@ -1,157 +1,149 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="PageSpeed Tester" Width="1120" Height="860" MinWidth="820" MinHeight="600"
-        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14" Background="#F6F7F9">
-  <Window.Resources>
-    <Style TargetType="Button">
-      <Setter Property="Padding" Value="14,6"/>
-      <Setter Property="MinHeight" Value="34"/>
-    </Style>
-    <Style TargetType="TextBox">
-      <Setter Property="Padding" Value="6,5"/>
-      <Setter Property="VerticalContentAlignment" Value="Center"/>
-    </Style>
-    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Style.Triggers>
-        <Trigger Property="IsEnabled" Value="True">
-          <Setter Property="Background" Value="#1A56C4"/>
-          <Setter Property="Foreground" Value="White"/>
-        </Trigger>
-        <Trigger Property="IsMouseOver" Value="True">
-          <Setter Property="Foreground" Value="#1F2328"/>
-        </Trigger>
-      </Style.Triggers>
-    </Style>
-    <Style x:Key="Long" TargetType="TextBlock">
-      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
-      <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
-    </Style>
-    <Style x:Key="Num" TargetType="TextBlock">
-      <Setter Property="TextAlignment" Value="Right"/>
-      <Setter Property="Margin" Value="6,0"/>
-    </Style>
-  </Window.Resources>
-  <TabControl x:Name="Tabs" Margin="8" Background="#F6F7F9">
-  <TabItem Header="Test" Padding="16,6">
-  <Grid Margin="14">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="120"/>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="3*" MinHeight="90"/>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="2*" MinHeight="70"/>
-      <RowDefinition Height="Auto"/>
-    </Grid.RowDefinitions>
+        Title="PageSpeed Tester" Width="1160" Height="900" MinWidth="860" MinHeight="640"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+        Background="{DynamicResource Backdrop}" Foreground="{DynamicResource TextBrush}">
+  <TabControl x:Name="Tabs" Margin="20,12,20,20">
 
-    <DockPanel Margin="0,0,0,6">
-      <Button x:Name="LoadButton" DockPanel.Dock="Right" Content="_Load from file…"/>
-      <Label Target="{Binding ElementName=UrlsBox}" Content="_Pages to test (one link per line)" Padding="0" VerticalAlignment="Bottom" FontWeight="SemiBold"/>
-    </DockPanel>
-    <TextBox x:Name="UrlsBox" Grid.Row="1" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
-             HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AutomationProperties.Name="Pages to test"/>
+    <TabItem Header="Test">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="3*" MinHeight="110"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="2*" MinHeight="90"/>
+          <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-    <Grid Grid.Row="2" Margin="0,14,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="280"/>
-        <ColumnDefinition Width="16"/>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="Auto"/>
-      </Grid.ColumnDefinitions>
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto"/>
-        <RowDefinition Height="Auto"/>
-      </Grid.RowDefinitions>
-      <Label Target="{Binding ElementName=NameBox}" Content="_Name (a folder with this name is created)" Padding="0,0,0,4" FontWeight="SemiBold"/>
-      <TextBox x:Name="NameBox" Grid.Row="1" MinHeight="34" AutomationProperties.Name="Name"/>
-      <Label Target="{Binding ElementName=FolderBox}" Grid.Column="2" Content="Save _in" Padding="0,0,0,4" FontWeight="SemiBold"/>
-      <TextBox x:Name="FolderBox" Grid.Row="1" Grid.Column="2" AutomationProperties.Name="Save in"/>
-      <Button x:Name="BrowseButton" Grid.Row="1" Grid.Column="3" Margin="8,0,0,0" Content="_Browse…"/>
-    </Grid>
+        <Border Style="{StaticResource CardBox}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,8">
+              <Button x:Name="LoadButton" DockPanel.Dock="Right" Content="_Load from file…"/>
+              <Label Target="{Binding ElementName=UrlsBox}" Content="_Pages to test (one link per line)" Padding="0" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBox x:Name="UrlsBox" Height="104" AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                     HorizontalScrollBarVisibility="Auto" VerticalContentAlignment="Stretch" AutomationProperties.Name="Pages to test"/>
+            <Grid Margin="0,14,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+              </Grid.RowDefinitions>
+              <Label Target="{Binding ElementName=NameBox}" Content="_Name (a folder with this name is created)"/>
+              <TextBox x:Name="NameBox" Grid.Row="1" AutomationProperties.Name="Name"/>
+              <Label Target="{Binding ElementName=FolderBox}" Grid.Column="2" Content="Save _in"/>
+              <TextBox x:Name="FolderBox" Grid.Row="1" Grid.Column="2" AutomationProperties.Name="Save in"/>
+              <Button x:Name="BrowseButton" Grid.Row="1" Grid.Column="3" Margin="8,0,0,0" Content="_Browse…"/>
+            </Grid>
+            <WrapPanel Margin="0,14,0,0">
+              <CheckBox x:Name="DesktopBox" Content="_Desktop" IsChecked="True" VerticalAlignment="Center" Margin="0,0,20,0"/>
+              <CheckBox x:Name="MobileBox" Content="_Mobile" IsChecked="True" VerticalAlignment="Center" Margin="0,0,30,0"/>
+              <TextBlock Text="Runs per page" VerticalAlignment="Center" Margin="0,0,10,0"/>
+              <ComboBox x:Name="RunsBox" SelectedIndex="0" Width="200" AutomationProperties.Name="Runs per page">
+                <ComboBoxItem Content="1 (fastest)" Tag="1"/>
+                <ComboBoxItem Content="3 (keep the median)" Tag="3"/>
+                <ComboBoxItem Content="5 (keep the median)" Tag="5"/>
+              </ComboBox>
+            </WrapPanel>
+          </StackPanel>
+        </Border>
 
-    <WrapPanel Grid.Row="3" Margin="0,14,0,0">
-      <CheckBox x:Name="DesktopBox" Content="_Desktop" IsChecked="True" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,18,0"/>
-      <CheckBox x:Name="MobileBox" Content="_Mobile" IsChecked="True" VerticalAlignment="Center" VerticalContentAlignment="Center" Margin="0,0,28,0"/>
-      <TextBlock Text="Runs per page" VerticalAlignment="Center" Margin="0,0,8,0"/>
-      <ComboBox x:Name="RunsBox" SelectedIndex="0" VerticalAlignment="Center" MinWidth="170" AutomationProperties.Name="Runs per page">
-        <ComboBoxItem Content="1 (fastest)" Tag="1"/>
-        <ComboBoxItem Content="3 (keep the median)" Tag="3"/>
-        <ComboBoxItem Content="5 (keep the median)" Tag="5"/>
-      </ComboBox>
-    </WrapPanel>
+        <DockPanel Grid.Row="1" Margin="0,14" LastChildFill="False">
+          <Button x:Name="SignInButton" Content="1. Open Chrome to _sign in"/>
+          <Button x:Name="StartButton" Content="2. S_tart test" Margin="10,0,0,0" Style="{StaticResource Primary}"/>
+          <Button x:Name="StopButton" Content="Sto_p" Margin="10,0,0,0" IsEnabled="False"/>
+          <Button x:Name="OpenButton" Content="_Open report" DockPanel.Dock="Right" IsEnabled="False"/>
+        </DockPanel>
 
-    <DockPanel Grid.Row="4" Margin="0,14,0,14" LastChildFill="False">
-      <Button x:Name="SignInButton" Content="1. Open Chrome to _sign in"/>
-      <Button x:Name="StartButton" Content="2. S_tart test" Margin="10,0,0,0" Style="{StaticResource Primary}"/>
-      <Button x:Name="StopButton" Content="Sto_p" Margin="10,0,0,0" IsEnabled="False"/>
-      <Button x:Name="OpenButton" Content="_Open report" DockPanel.Dock="Right" IsEnabled="False"/>
-    </DockPanel>
+        <Border Grid.Row="2" Style="{StaticResource CardBox}" Padding="8,4">
+          <DataGrid x:Name="ResultsGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                    SelectionMode="Single" AutomationProperties.Name="Results">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Page" Binding="{Binding Url}" Width="*" MinWidth="180" ElementStyle="{StaticResource LongText}"/>
+              <DataGridTextColumn Header="Device" Binding="{Binding Device}" Width="80"/>
+              <DataGridTemplateColumn Header="Perf." Width="68" HeaderStyle="{StaticResource NumHeader}">
+                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                  <Border Style="{StaticResource ScoreBox}" Tag="{Binding PerformanceLevel}"><TextBlock Text="{Binding Performance}" TextAlignment="Center"/></Border>
+                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Access." Width="78" HeaderStyle="{StaticResource NumHeader}">
+                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                  <Border Style="{StaticResource ScoreBox}" Tag="{Binding AccessibilityLevel}"><TextBlock Text="{Binding Accessibility}" TextAlignment="Center"/></Border>
+                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="Best Pr." Width="78" HeaderStyle="{StaticResource NumHeader}">
+                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                  <Border Style="{StaticResource ScoreBox}" Tag="{Binding BestPracticesLevel}"><TextBlock Text="{Binding BestPractices}" TextAlignment="Center"/></Border>
+                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTemplateColumn Header="SEO" Width="68" HeaderStyle="{StaticResource NumHeader}">
+                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                  <Border Style="{StaticResource ScoreBox}" Tag="{Binding SeoLevel}"><TextBlock Text="{Binding Seo}" TextAlignment="Center"/></Border>
+                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridTextColumn Header="LCP" Binding="{Binding Lcp}" Width="72" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
+              <DataGridTextColumn Header="TBT" Binding="{Binding Tbt}" Width="82" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
+              <DataGridTextColumn Header="CLS" Binding="{Binding Cls}" Width="66" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
+              <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="220" ElementStyle="{StaticResource LongText}"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
 
-    <DataGrid x:Name="ResultsGrid" Grid.Row="5" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
-              CanUserAddRows="False" SelectionMode="Single" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E3E6EA"
-              RowHeight="32" Background="White" BorderBrush="#C9CED6" AutomationProperties.Name="Results">
-      <DataGrid.CellStyle>
-        <Style TargetType="DataGridCell">
-          <Setter Property="Template">
-            <Setter.Value>
-              <ControlTemplate TargetType="DataGridCell">
-                <Border Background="{TemplateBinding Background}" Padding="6,0">
-                  <ContentPresenter VerticalAlignment="Center"/>
-                </Border>
-              </ControlTemplate>
-            </Setter.Value>
-          </Setter>
-        </Style>
-      </DataGrid.CellStyle>
-      <DataGrid.Columns>
-        <DataGridTextColumn Header="Page" Binding="{Binding Url}" Width="*" MinWidth="200" ElementStyle="{StaticResource Long}"/>
-        <DataGridTextColumn Header="Device" Binding="{Binding Device}" Width="75"/>
-        <DataGridTextColumn Header="Perf." Binding="{Binding Performance}" Width="55" ElementStyle="{StaticResource Num}"/>
-        <DataGridTextColumn Header="Access." Binding="{Binding Accessibility}" Width="68" ElementStyle="{StaticResource Num}"/>
-        <DataGridTextColumn Header="Best Pr." Binding="{Binding BestPractices}" Width="70" ElementStyle="{StaticResource Num}"/>
-        <DataGridTextColumn Header="SEO" Binding="{Binding Seo}" Width="52" ElementStyle="{StaticResource Num}"/>
-        <DataGridTextColumn Header="LCP" Binding="{Binding Lcp}" Width="68" ElementStyle="{StaticResource Num}"/>
-        <DataGridTextColumn Header="TBT" Binding="{Binding Tbt}" Width="78" ElementStyle="{StaticResource Num}"/>
-        <DataGridTextColumn Header="CLS" Binding="{Binding Cls}" Width="62" ElementStyle="{StaticResource Num}"/>
-        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="230" ElementStyle="{StaticResource Long}"/>
-      </DataGrid.Columns>
-    </DataGrid>
+        <GridSplitter Grid.Row="3" Height="10" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent"/>
+        <DockPanel Grid.Row="4">
+          <Label DockPanel.Dock="Top" Target="{Binding ElementName=LogBox}" Content="Lo_g"/>
+          <TextBox x:Name="LogBox" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                   VerticalContentAlignment="Stretch" FontFamily="Consolas" FontSize="12.5" AutomationProperties.Name="Log"/>
+        </DockPanel>
 
-    <GridSplitter Grid.Row="6" Height="8" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="Transparent"/>
-    <DockPanel Grid.Row="7">
-      <Label DockPanel.Dock="Top" Target="{Binding ElementName=LogBox}" Content="Lo_g" Padding="0,0,0,4" FontWeight="SemiBold"/>
-      <TextBox x:Name="LogBox" IsReadOnly="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-               VerticalContentAlignment="Top" FontFamily="Consolas" FontSize="12.5" Background="White" AutomationProperties.Name="Log"/>
-    </DockPanel>
+        <Grid Grid.Row="5" Margin="0,14,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="240"/>
+          </Grid.ColumnDefinitions>
+          <TextBlock x:Name="StatusText" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
+                     Text="For locked sites, open Chrome first, sign in there, and leave that window open."/>
+          <ProgressBar x:Name="Progress" Grid.Column="1"/>
+        </Grid>
+      </Grid>
+    </TabItem>
 
-    <Grid Grid.Row="8" Margin="0,12,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="220"/>
-      </Grid.ColumnDefinitions>
-      <TextBlock x:Name="StatusText" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,16,0"
-                 Text="For locked sites, open Chrome first, sign in there, and leave that window open."/>
-      <ProgressBar x:Name="Progress" Grid.Column="1" Height="10"/>
-    </Grid>
-  </Grid>
-  </TabItem>
-  <TabItem x:Name="ReportTab" Header="Report" Padding="16,6">
-    <DockPanel Margin="14">
-      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
-        <Button x:Name="SummaryButton" Content="S_ummary" IsEnabled="False"/>
-        <Button x:Name="BackButton" Content="_Back" Margin="8,0,0,0" IsEnabled="False"/>
-        <Button x:Name="OpenFileButton" Content="Open another _report…" Margin="8,0,0,0"/>
-        <Button x:Name="FolderButton" Content="Open _folder" DockPanel.Dock="Right" Margin="8,0,0,0" IsEnabled="False"/>
-        <Button x:Name="ExternalButton" Content="Open in b_rowser" DockPanel.Dock="Right" IsEnabled="False"/>
+    <TabItem x:Name="ReportTab" Header="Report">
+      <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+          <Button x:Name="AddButton" Content="_Add another summary…" Style="{StaticResource Primary}"/>
+          <Button x:Name="SummaryButton" Content="_Summaries" Margin="10,0,0,0" IsEnabled="False"/>
+          <Button x:Name="BackButton" Content="_Back" Margin="10,0,0,0" IsEnabled="False"/>
+          <Button x:Name="RemoveAllButton" Content="_Remove all" DockPanel.Dock="Right" Margin="10,0,0,0" IsEnabled="False"/>
+          <Button x:Name="ExternalButton" Content="_Open in browser" DockPanel.Dock="Right" IsEnabled="False"/>
+        </DockPanel>
+        <Border x:Name="ReportHost" BorderBrush="{DynamicResource Line}" BorderThickness="1">
+          <TextBlock Text="The summary opens here when a test finishes. You can also add one from an earlier test."
+                     Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
       </DockPanel>
-      <Border x:Name="ReportHost" Background="White" BorderBrush="#C9CED6" BorderThickness="1">
-        <TextBlock x:Name="ReportHint" Text="The report opens here when a test finishes." Foreground="#57606A"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-      </Border>
-    </DockPanel>
-  </TabItem>
+    </TabItem>
+
+    <TabItem Header="Settings">
+      <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+        <Border Style="{StaticResource CardBox}" Padding="20,16" MinWidth="520">
+          <DockPanel>
+            <CheckBox x:Name="DarkBox" Style="{StaticResource Switch}" DockPanel.Dock="Right" VerticalAlignment="Center"
+                      Margin="30,0,0,0" AutomationProperties.Name="Dark theme"/>
+            <StackPanel>
+              <TextBlock Text="Dark theme" FontWeight="SemiBold"/>
+              <TextBlock Text="Changes the app and the reports shown in it." Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+        <TextBlock x:Name="VersionText" Foreground="{DynamicResource Muted}" Margin="4,16,0,0"/>
+      </StackPanel>
+    </TabItem>
   </TabControl>
 </Window>

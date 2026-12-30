@@ -29,17 +29,18 @@ New-Item -ItemType Directory -Force "$app\engine" | Out-Null
 
 # The compiler that comes with Windows; the result runs on any Windows 10 or 11.
 & "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 `
-  "/out:$app\PageSpeed Tester.exe" "/win32manifest:$root\src\app.manifest" `
-  "/resource:$root\src\MainWindow.xaml,MainWindow.xaml" `
+  "/out:$app\PageSpeed Tester.exe" "/win32manifest:$root\src\app.manifest" "/win32icon:$root\src\app.ico" `
+  "/resource:$root\src\MainWindow.xaml,MainWindow.xaml" "/resource:$root\src\Styles.xaml,Styles.xaml" `
+  "/resource:$root\src\Theme.Dark.xaml,Theme.Dark.xaml" "/resource:$root\src\Theme.Light.xaml,Theme.Light.xaml" `
   "/lib:$net,$net\WPF" /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll `
-  /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll `
+  /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll /r:System.Drawing.dll `
   "/r:$webViewLib\Microsoft.Web.WebView2.Core.dll" "/r:$webViewLib\Microsoft.Web.WebView2.Wpf.dll" `
-  "$root\src\App.cs" "$root\src\ChromeHost.cs" "$root\src\ReportViewer.cs"
+  "$root\src\App.cs" "$root\src\ChromeHost.cs" "$root\src\ReportViewer.cs" "$root\src\SummaryList.cs" "$root\src\Theme.cs"
 if ($LASTEXITCODE) { throw 'The compiler reported errors' }
 
 Copy-Item "$webViewLib\Microsoft.Web.WebView2.Core.dll", "$webViewLib\Microsoft.Web.WebView2.Wpf.dll", "$webView\build\native\x64\WebView2Loader.dll" $app
 Copy-Item (Get-Command node.exe).Source "$app\engine\node.exe"
-Copy-Item "$root\engine\*.mjs", "$root\engine\package.json" "$app\engine"
+Copy-Item "$root\engine\*.mjs", "$root\engine\*.css", "$root\engine\*.svg", "$root\engine\package.json" "$app\engine"
 robocopy "$root\engine\node_modules" "$app\engine\node_modules" /E /MT:8 /XF *.map *.d.ts /NFL /NDL /NJH /NJS /NP | Out-Null
 if ($LASTEXITCODE -ge 8) { throw 'Copying the engine failed' }
 $global:LASTEXITCODE = 0

@@ -1,0 +1,33 @@
+<!-- Deep space blue: navy, with blue and violet accents. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <LinearGradientBrush x:Key="Backdrop" StartPoint="0,0" EndPoint="1,1">
+    <GradientStop Color="#0F1728" Offset="0"/>
+    <GradientStop Color="#161A33" Offset="0.6"/>
+    <GradientStop Color="#1F1A3A" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="Accent" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#2F62C4" Offset="0"/>
+    <GradientStop Color="#7A48C8" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="AccentHover" StartPoint="0,0" EndPoint="1,0">
+    <GradientStop Color="#2856B0" Offset="0"/>
+    <GradientStop Color="#6A3BB4" Offset="1"/>
+  </LinearGradientBrush>
+  <SolidColorBrush x:Key="AccentLine" Color="#8FA6F0"/>
+  <SolidColorBrush x:Key="Card" Color="#18213A"/>
+  <SolidColorBrush x:Key="Field" Color="#111A2E"/>
+  <SolidColorBrush x:Key="Control" Color="#233052"/>
+  <SolidColorBrush x:Key="ControlHover" Color="#2D3C65"/>
+  <SolidColorBrush x:Key="ControlPressed" Color="#1D2845"/>
+  <SolidColorBrush x:Key="Line" Color="#2F3B5E"/>
+  <SolidColorBrush x:Key="ControlLine" Color="#64749F"/>
+  <SolidColorBrush x:Key="TextBrush" Color="#E6ECF8"/>
+  <SolidColorBrush x:Key="Muted" Color="#A0AECA"/>
+  <SolidColorBrush x:Key="Good" Color="#7FE3B0"/>
+  <SolidColorBrush x:Key="GoodBack" Color="#1B4038"/>
+  <SolidColorBrush x:Key="Ok" Color="#FFC27A"/>
+  <SolidColorBrush x:Key="OkBack" Color="#4B3522"/>
+  <SolidColorBrush x:Key="Bad" Color="#FF9FAE"/>
+  <SolidColorBrush x:Key="BadBack" Color="#512338"/>
+</ResourceDictionary>

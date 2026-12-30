@@ -18,7 +18,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("PageSpeed Tester")]
 [assembly: AssemblyProduct("PageSpeed Tester")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 
 namespace PageSpeedTester
 {
@@ -38,6 +38,18 @@ namespace PageSpeedTester
         public string Report { get; set; }
         public bool Finished { get; set; }
 
+        public string PerformanceLevel { get { return Level(Performance); } }
+        public string AccessibilityLevel { get { return Level(Accessibility); } }
+        public string BestPracticesLevel { get { return Level(BestPractices); } }
+        public string SeoLevel { get { return Level(Seo); } }
+
+        static string Level(string score)
+        {
+            int value;
+            if (!int.TryParse(score, out value)) return "";
+            return value >= 90 ? "good" : value >= 50 ? "ok" : "bad";
+        }
+
         /// <summary>Tells the table that any of the values may have changed.</summary>
         public void Refresh()
         {
@@ -55,7 +67,9 @@ namespace PageSpeedTester
         readonly CheckBox desktopBox, mobileBox;
         readonly ComboBox runsBox;
         readonly Button loadButton, browseButton, signInButton, startButton, stopButton, openButton;
-        readonly Button summaryButton, backButton, openFileButton, folderButton, externalButton;
+        readonly Button addButton, summaryButton, backButton, removeAllButton, externalButton;
+        readonly CheckBox darkBox;
+        readonly SummaryList summaries = new SummaryList();
         readonly TabControl tabs;
         readonly TabItem reportTab;
         readonly ReportViewer viewer;
@@ -66,7 +80,7 @@ namespace PageSpeedTester
         readonly ObservableCollection<Row> rows = new ObservableCollection<Row>();
         readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         Process engine;
-        string outFolder, fatalError, summaryFile;
+        string outFolder, fatalError;
         bool stopRequested, closing;
 
         public MainWindow()
@@ -83,10 +97,18 @@ namespace PageSpeedTester
 
             logBox = Find<TextBox>("LogBox"); tabs = Find<TabControl>("Tabs"); reportTab = Find<TabItem>("ReportTab");
             summaryButton = Find<Button>("SummaryButton"); backButton = Find<Button>("BackButton");
-            openFileButton = Find<Button>("OpenFileButton"); folderButton = Find<Button>("FolderButton");
-            externalButton = Find<Button>("ExternalButton");
+            addButton = Find<Button>("AddButton"); removeAllButton = Find<Button>("RemoveAllButton");
+            externalButton = Find<Button>("ExternalButton"); darkBox = Find<CheckBox>("DarkBox");
+            Find<TextBlock>("VersionText").Text = "PageSpeed Tester " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
             viewer = new ReportViewer(Find<Border>("ReportHost"));
             viewer.Changed += UpdateReportButtons;
+            viewer.ListAction += async action => await Guard(() => HandleListActionAsync(action));
+
+            darkBox.IsChecked = Theme.IsDark;
+            // Not Click, which screen readers do not raise.
+            darkBox.Checked += delegate { ChangeTheme(); };
+            darkBox.Unchecked += delegate { ChangeTheme(); };
+            Window.SourceInitialized += delegate { Theme.PaintTitleBar(Window); };
 
             grid.ItemsSource = rows;
             folderBox.Text = LoadLastFolder();
@@ -95,13 +117,13 @@ namespace PageSpeedTester
             signInButton.Click += async delegate { await Guard(SignInAsync); };
             startButton.Click += async delegate { await Guard(StartAsync); };
             stopButton.Click += delegate { Stop(); };
-            openButton.Click += async delegate { await Guard(() => ShowReportAsync(summaryFile)); };
+            openButton.Click += async delegate { await Guard(ShowSummariesAsync); };
             grid.MouseDoubleClick += async delegate { await Guard(OpenSelectedReportAsync); };
-            summaryButton.Click += async delegate { await Guard(() => ShowReportAsync(summaryFile)); };
+            summaryButton.Click += async delegate { await Guard(ShowSummariesAsync); };
             backButton.Click += delegate { viewer.GoBack(); };
-            openFileButton.Click += async delegate { await Guard(OpenOtherReportAsync); };
-            folderButton.Click += delegate { OpenPath(Path.GetDirectoryName(viewer.CurrentFile ?? summaryFile)); };
-            externalButton.Click += delegate { OpenPath(viewer.CurrentFile ?? summaryFile); };
+            addButton.Click += async delegate { await Guard(AddSummariesAsync); };
+            removeAllButton.Click += async delegate { await Guard(() => { summaries.Clear(); return ShowSummariesAsync(); }); };
+            externalButton.Click += delegate { OpenPath(viewer.CurrentFile ?? SummaryList.PageFile); };
             Window.Closing += OnClosing;
         }
 
@@ -122,6 +144,13 @@ namespace PageSpeedTester
                 Log("Error: " + ex.Message);
                 Warn(ex.Message);
             }
+        }
+
+        void ChangeTheme()
+        {
+            try { Theme.Choose(darkBox.IsChecked == true, Window); }
+            catch (Exception ex) { Warn("The theme could not be saved: " + ex.Message); }
+            viewer.ApplyTheme();
         }
 
         void Log(string text)
@@ -195,7 +224,8 @@ namespace PageSpeedTester
         {
             foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '-');
             name = name.Trim().TrimEnd('.', ' ');
-            if (name.Length > 80) name = name.Substring(0, 80).TrimEnd('.', ' ');
+            // The name is also in the report names, so a long one could pass the path limit of Windows.
+            if (name.Length > 50) name = name.Substring(0, 50).TrimEnd('.', ' ');
             return Regex.IsMatch(name, @"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", RegexOptions.IgnoreCase) ? "_" + name : name;
         }
 
@@ -350,7 +380,6 @@ namespace PageSpeedTester
             SetRunning(false);
             string summary = Path.Combine(outFolder, "summary.html");
             bool hasSummary = File.Exists(summary);
-            if (hasSummary) summaryFile = summary;
             openButton.IsEnabled = hasSummary;
 
             bool incomplete = rows.Any(r => !r.Finished);
@@ -362,7 +391,11 @@ namespace PageSpeedTester
             Log(text);
             File.WriteAllText(Path.Combine(outFolder, "log.txt"), logBox.Text, Encoding.UTF8);
             if (closing) return;
-            if (hasSummary && rows.Any(r => r.Finished)) await ShowReportAsync(summary);
+            if (hasSummary && rows.Any(r => r.Finished))
+            {
+                summaries.Add(summary, true);
+                await ShowSummariesAsync();
+            }
             if (fatalError != null) Warn("The test could not finish:\n\n" + fatalError);
             else if (incomplete && !stopRequested) Warn("The Chrome window was closed before all the tests finished.");
         }
@@ -405,9 +438,9 @@ namespace PageSpeedTester
 
         void UpdateReportButtons()
         {
-            summaryButton.IsEnabled = summaryFile != null;
+            summaryButton.IsEnabled = removeAllButton.IsEnabled = summaries.Count > 0;
             backButton.IsEnabled = viewer.CanGoBack;
-            folderButton.IsEnabled = externalButton.IsEnabled = (viewer.CurrentFile ?? summaryFile) != null;
+            externalButton.IsEnabled = summaries.Count > 0;
         }
 
         async Task OpenSelectedReportAsync()
@@ -417,14 +450,37 @@ namespace PageSpeedTester
                 await ShowReportAsync(Path.Combine(outFolder, row.Report.Replace('/', '\\')));
         }
 
-        async Task OpenOtherReportAsync()
+        async Task ShowSummariesAsync()
         {
-            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "Reports (*.html)|*.html" };
+            summaries.WritePage();
+            await ShowReportAsync(SummaryList.PageFile);
+        }
+
+        async Task AddSummariesAsync()
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Choose the summary.html of an earlier test", Filter = "Summaries (summary*.html)|summary*.html|All reports (*.html)|*.html", Multiselect = true
+            };
             if (Directory.Exists(folderBox.Text)) dialog.InitialDirectory = folderBox.Text;
             if (dialog.ShowDialog(Window) != true) return;
-            // Opening the summary of an earlier test makes it the one the Summary button returns to.
-            if (Path.GetFileName(dialog.FileName).Equals("summary.html", StringComparison.OrdinalIgnoreCase)) summaryFile = dialog.FileName;
-            await ShowReportAsync(dialog.FileName);
+            string[] wrong = dialog.FileNames.Where(f => !summaries.Add(f, false)).ToArray();
+            if (wrong.Length < dialog.FileNames.Length) await ShowSummariesAsync();
+            if (wrong.Length > 0)
+                Warn("This is not a summary. Choose the summary.html in the folder of a test:\n\n" + string.Join("\n", wrong));
+        }
+
+        async Task HandleListActionAsync(string action)
+        {
+            string[] parts = (action ?? "").Split(':');
+            int id;
+            if (parts.Length != 2 || !int.TryParse(parts[1], out id)) return;
+            if (parts[0] == "remove")
+            {
+                summaries.Remove(id);
+                await ShowSummariesAsync();
+            }
+            else if (parts[0] == "folder" && summaries.FolderOf(id) != null) OpenPath(summaries.FolderOf(id));
         }
         void OpenPath(string path)
         {
@@ -477,6 +533,7 @@ namespace PageSpeedTester
                     return;
                 }
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                Theme.Load();
                 app.Run(new MainWindow().Window);
             }
         }

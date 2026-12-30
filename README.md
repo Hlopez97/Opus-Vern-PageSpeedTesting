@@ -23,6 +23,18 @@ the default browser.
 
 Double-click a row to open that page's full report.
 
+### Summaries
+
+The **Report** tab lists summaries one below the other, each with its name and time. A finished test
+is added at the top. **Add another summary** adds the `summary.html` of earlier tests. **Remove** and
+**Remove all** only take summaries off the list; their files stay. The list starts empty each time the
+app opens.
+
+### Settings
+
+The **Settings** tab has the switch between the light and dark theme. Until it is used, the app
+follows Windows.
+
 ### Sign-ins
 
 Chrome does not let programs control its everyday profile, so the app opens Chrome with a profile of
@@ -40,8 +52,11 @@ for testing. Closing the app closes that window.
 |---|---|
 | `summary.html` | Scores of every page, with links to the full reports |
 | `summary.csv` | The same table for Excel |
-| `reports\` | The full Lighthouse report of each page, as `.html` and `.json` |
+| `HTML\` | The full Lighthouse reports, named `<name> Desktop Report.html` and `<name> Mobile Report.html` |
+| `JSON\` | The same reports as data, with the same names |
 | `log.txt` | The log of the test |
+
+When a test has several pages, the page is added to the report name.
 
 If the folder already exists, the new one gets the date and time in its name.
 
