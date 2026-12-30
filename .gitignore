@@ -8,3 +8,8 @@
 Thumbs.db
 .vscode/
 .idea/
+
+# Build output and packages
+node_modules/
+dist/
+packages/
