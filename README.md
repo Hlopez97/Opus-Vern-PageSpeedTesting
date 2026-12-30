@@ -35,6 +35,10 @@ app opens.
 The **Settings** tab has the switch between the light and dark theme. Until it is used, the app
 follows Windows.
 
+**Check for updates** looks for a newer release on GitHub. **Update and restart** downloads it, closes
+the app, replaces its files and opens it again. Results, settings and sign-ins stay. Version 1.0.1 and
+earlier do not have this button, so install 1.0.2 by hand once.
+
 ### Sign-ins
 
 Chrome does not let programs control its everyday profile, so the app opens Chrome with a profile of
@@ -80,6 +84,9 @@ Needs Node.js 22.19 or later. The Windows part is built with the compiler includ
 ```
 
 This creates `dist\PageSpeed Tester` and `dist\PageSpeed-Tester.zip`.
+
+To publish an update, raise `AssemblyVersion` in `src\App.cs`, build, and create a GitHub release with
+the same number as its tag (such as `v1.0.3`) and `PageSpeed-Tester.zip` attached.
 
 - `src\` is the window (WPF, C#)
 - `engine\` runs Lighthouse and writes the results

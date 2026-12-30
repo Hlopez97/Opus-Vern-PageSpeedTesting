@@ -18,7 +18,7 @@ using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("PageSpeed Tester")]
 [assembly: AssemblyProduct("PageSpeed Tester")]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 
 namespace PageSpeedTester
 {
@@ -68,6 +68,8 @@ namespace PageSpeedTester
         readonly ComboBox runsBox;
         readonly Button loadButton, browseButton, signInButton, startButton, stopButton, openButton;
         readonly Button addButton, summaryButton, backButton, removeAllButton, externalButton;
+        readonly Button updateButton;
+        readonly TextBlock updateText;
         readonly CheckBox darkBox;
         readonly SummaryList summaries = new SummaryList();
         readonly TabControl tabs;
@@ -82,8 +84,9 @@ namespace PageSpeedTester
         Process engine;
         string outFolder, fatalError;
         bool stopRequested, closing;
+        Updater.Release update;
 
-        public MainWindow()
+        public MainWindow(bool updated)
         {
             using (Stream xaml = Assembly.GetExecutingAssembly().GetManifestResourceStream("MainWindow.xaml"))
                 Window = (Window)XamlReader.Load(xaml);
@@ -99,7 +102,8 @@ namespace PageSpeedTester
             summaryButton = Find<Button>("SummaryButton"); backButton = Find<Button>("BackButton");
             addButton = Find<Button>("AddButton"); removeAllButton = Find<Button>("RemoveAllButton");
             externalButton = Find<Button>("ExternalButton"); darkBox = Find<CheckBox>("DarkBox");
-            Find<TextBlock>("VersionText").Text = "PageSpeed Tester " + Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+            Find<TextBlock>("VersionText").Text = "PageSpeed Tester " + Updater.Current;
+            updateButton = Find<Button>("UpdateButton"); updateText = Find<TextBlock>("UpdateText");
             viewer = new ReportViewer(Find<Border>("ReportHost"));
             viewer.Changed += UpdateReportButtons;
             viewer.ListAction += async action => await Guard(() => HandleListActionAsync(action));
@@ -124,7 +128,13 @@ namespace PageSpeedTester
             addButton.Click += async delegate { await Guard(AddSummariesAsync); };
             removeAllButton.Click += async delegate { await Guard(() => { summaries.Clear(); return ShowSummariesAsync(); }); };
             externalButton.Click += delegate { OpenPath(viewer.CurrentFile ?? SummaryList.PageFile); };
+            updateButton.Click += async delegate { await Guard(UpdateAsync); };
             Window.Closing += OnClosing;
+            if (updated)
+            {
+                updateText.Text = "The update is installed.";
+                statusText.Text = "Updated to version " + Updater.Current + ".";
+            }
         }
 
         T Find<T>(string name) where T : class { return (T)Window.FindName(name); }
@@ -151,6 +161,42 @@ namespace PageSpeedTester
             try { Theme.Choose(darkBox.IsChecked == true, Window); }
             catch (Exception ex) { Warn("The theme could not be saved: " + ex.Message); }
             viewer.ApplyTheme();
+        }
+
+        /// <summary>The first click looks for a newer version, and the second one installs it.</summary>
+        async Task UpdateAsync()
+        {
+            updateButton.IsEnabled = false;
+            string failed = "The update did not finish.";
+            try
+            {
+                if (update == null)
+                {
+                    failed = "Could not check for updates.";
+                    updateText.Text = "Checking…";
+                    update = await Updater.CheckAsync();
+                    if (update == null) { updateText.Text = "You have the latest version."; return; }
+                    updateText.Text = "Version " + update.Version + " is available. The app closes and opens again by itself.";
+                    updateButton.Content = "_Update and restart";
+                    return;
+                }
+                // A test cannot start while the app is about to close.
+                startButton.IsEnabled = signInButton.IsEnabled = false;
+                string text = "Downloading version " + update.Version + "… ";
+                updateText.Text = text;
+                await Updater.DownloadAsync(update, percent => updateText.Text = percent < 100 ? text + percent + "%" : "Preparing the update…");
+                if (closing) return;
+                updateText.Text = "Restarting…";
+                Updater.StartInstall();
+                Window.Close();
+            }
+            catch (Exception)
+            {
+                updateText.Text = failed;
+                startButton.IsEnabled = signInButton.IsEnabled = true;
+                throw;
+            }
+            finally { if (!closing) updateButton.IsEnabled = true; }
         }
 
         void Log(string text)
@@ -402,7 +448,7 @@ namespace PageSpeedTester
 
         void SetRunning(bool running)
         {
-            foreach (Control c in new Control[] { urlsBox, nameBox, folderBox, desktopBox, mobileBox, runsBox, loadButton, browseButton, signInButton, startButton })
+            foreach (Control c in new Control[] { urlsBox, nameBox, folderBox, desktopBox, mobileBox, runsBox, loadButton, browseButton, signInButton, startButton, updateButton })
                 c.IsEnabled = !running;
             stopButton.IsEnabled = running;
         }
@@ -482,6 +528,7 @@ namespace PageSpeedTester
             }
             else if (parts[0] == "folder" && summaries.FolderOf(id) != null) OpenPath(summaries.FolderOf(id));
         }
+
         void OpenPath(string path)
         {
             try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
@@ -522,8 +569,14 @@ namespace PageSpeedTester
     static class Program
     {
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            int oldProcess;
+            if (args.Length == 2 && args[0] == "--install" && int.TryParse(args[1], out oldProcess))
+            {
+                Updater.Install(oldProcess);
+                return;
+            }
             bool first;
             using (new System.Threading.Mutex(true, "PageSpeedTester.SingleInstance", out first))
             {
@@ -534,7 +587,8 @@ namespace PageSpeedTester
                 }
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 Theme.Load();
-                app.Run(new MainWindow().Window);
+                Updater.CleanUp();
+                app.Run(new MainWindow(args.Contains("--updated")).Window);
             }
         }
     }

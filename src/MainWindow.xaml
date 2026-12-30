@@ -131,8 +131,8 @@
     </TabItem>
 
     <TabItem Header="Settings">
-      <StackPanel MaxWidth="640" HorizontalAlignment="Left">
-        <Border Style="{StaticResource CardBox}" Padding="20,16" MinWidth="520">
+      <StackPanel Width="640" HorizontalAlignment="Left">
+        <Border Style="{StaticResource CardBox}" Padding="20,16">
           <DockPanel>
             <CheckBox x:Name="DarkBox" Style="{StaticResource Switch}" DockPanel.Dock="Right" VerticalAlignment="Center"
                       Margin="30,0,0,0" AutomationProperties.Name="Dark theme"/>
@@ -142,7 +142,16 @@
             </StackPanel>
           </DockPanel>
         </Border>
-        <TextBlock x:Name="VersionText" Foreground="{DynamicResource Muted}" Margin="4,16,0,0"/>
+        <Border Style="{StaticResource CardBox}" Padding="20,16" Margin="0,14,0,0">
+          <DockPanel>
+            <Button x:Name="UpdateButton" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="30,0,0,0" Content="_Check for updates"/>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock x:Name="VersionText" FontWeight="SemiBold"/>
+              <TextBlock x:Name="UpdateText" Text="Get the latest version from GitHub." TextWrapping="Wrap"
+                         Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
       </StackPanel>
     </TabItem>
   </TabControl>

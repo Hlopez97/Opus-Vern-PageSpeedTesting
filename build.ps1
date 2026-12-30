@@ -35,7 +35,7 @@ New-Item -ItemType Directory -Force "$app\engine" | Out-Null
   "/lib:$net,$net\WPF" /r:PresentationFramework.dll /r:PresentationCore.dll /r:WindowsBase.dll `
   /r:System.Xaml.dll /r:System.Windows.Forms.dll /r:System.Web.Extensions.dll /r:System.Drawing.dll `
   "/r:$webViewLib\Microsoft.Web.WebView2.Core.dll" "/r:$webViewLib\Microsoft.Web.WebView2.Wpf.dll" `
-  "$root\src\App.cs" "$root\src\ChromeHost.cs" "$root\src\ReportViewer.cs" "$root\src\SummaryList.cs" "$root\src\Theme.cs"
+  "$root\src\App.cs" "$root\src\ChromeHost.cs" "$root\src\ReportViewer.cs" "$root\src\SummaryList.cs" "$root\src\Theme.cs" "$root\src\Updater.cs"
 if ($LASTEXITCODE) { throw 'The compiler reported errors' }
 
 Copy-Item "$webViewLib\Microsoft.Web.WebView2.Core.dll", "$webViewLib\Microsoft.Web.WebView2.Wpf.dll", "$webView\build\native\x64\WebView2Loader.dll" $app
